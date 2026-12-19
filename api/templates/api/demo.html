@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Studio</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, Segoe UI, sans-serif; color: #172033; background: #f4f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 24px max(24px, calc((100% - 1120px)/2)); background: #172033; color: white; display:flex; justify-content:space-between; align-items:center; }
+    header strong { font-size: 21px; letter-spacing: .3px; }
+    header span { color: #b9c3d9; font-size: 14px; }
+    main { max-width: 1120px; margin: 42px auto; padding: 0 22px; }
+    .hero { padding: 32px; border-radius: 20px; background: linear-gradient(120deg,#5538d4,#9475ff); color: white; margin-bottom: 24px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(30px,5vw,46px); }
+    .hero p { margin: 0; color: #eee9ff; }
+    .toolbar,.product { background:white; border:1px solid #e5e9f2; border-radius:14px; box-shadow:0 8px 24px #24345b0b; }
+    input { border:1px solid #d7ddea; border-radius:9px; padding:11px 13px; font-size:15px; }
+    button { border:0; border-radius:9px; padding:11px 16px; background:#5b43d6; color:#fff; font-size:14px; font-weight:650; cursor:pointer; }
+    button:hover { background:#4730bd; }
+    .toolbar { display:flex; gap:12px; padding:14px; margin-bottom:18px; }
+    .toolbar input { flex:1; }
+    select { border:1px solid #d7ddea; border-radius:9px; padding:11px 13px; font-size:15px; background:white; color:#172033; }
+    mark { background:#fff0a8; color:inherit; border-radius:3px; padding:0 2px; }
+    .account-link { color:white; text-decoration:none; border:1px solid #64708a; padding:9px 13px; border-radius:9px; }
+    #products { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+    .pager { display:flex; justify-content:center; gap:10px; padding:22px; }
+    .product { padding:20px; }
+    .product h2 { margin:0 0 8px; font-size:19px; }
+    .product p { color:#66708a; min-height:40px; line-height:1.45; }
+    .price { font-size:20px; font-weight:750; }
+    .sale { color:#16845b; font-size:13px; margin-left:8px; }
+    .tags { color:#6c55ce; font-size:12px; margin-top:12px; }
+    @media(max-width:600px) { header { padding:18px 20px; } main { margin-top:24px; } .hero { padding:24px; } }
+  </style>
+</head>
+<body>
+  <header><strong>Product Studio</strong><a class="account-link" id="account-link" href="/api/demo/login/">Sign in</a></header>
+  <main>
+    <section class="hero"><h1>Find your next favorite.</h1><p>Browse the catalog and search public products.</p></section>
+    <section class="toolbar"><input id="search" placeholder="Search products…"><select id="tag-filter" aria-label="Filter by tag"><option value="">All tags</option><option>Audio</option><option>Accessories</option><option>Home</option></select><button id="search-button">Search</button></section>
+    <section id="products" aria-live="polite"></section>
+    <nav class="pager" aria-label="Product pages"><button id="previous" type="button" disabled>Previous</button><button id="next" type="button" disabled>Next</button></nav>
+  </main>
+  <script>
+    let accessToken = localStorage.getItem("product_access") || "";
+    const productsNode = document.querySelector("#products");
+    const accountLink = document.querySelector("#account-link");
+    if (accessToken) {
+      accountLink.textContent = "Sign out";
+      accountLink.href = "#";
+      accountLink.addEventListener("click", event => {
+        event.preventDefault();
+        localStorage.removeItem("product_access");
+        localStorage.removeItem("product_refresh");
+        window.location.reload();
+      });
+    }
+    let nextUrl = null;
+    let previousUrl = null;
+    let searchTimer;
+    document.querySelector("#search-button").addEventListener("click", () => loadProducts());
+    document.querySelector("#search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadProducts(), 250); });
+    document.querySelector("#tag-filter").addEventListener("change", () => loadProducts());
+    document.querySelector("#search").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); loadProducts(); } });
+    document.querySelector("#next").addEventListener("click", () => nextUrl && loadProducts(nextUrl));
+    document.querySelector("#previous").addEventListener("click", () => previousUrl && loadProducts(previousUrl));
+    async function loadProducts(url = null) {
+      const query = new URLSearchParams();
+      const search = document.querySelector("#search").value.trim();
+      if ((search || document.querySelector("#tag-filter").value) && !url) {
+        const response = await fetch(`/api/algolia/search/?q=${encodeURIComponent(search)}`);
+        const data = await response.json();
+        if (response.ok && Array.isArray(data.hits)) {
+          nextUrl = previousUrl = null;
+          document.querySelector("#next").disabled = true;
+          document.querySelector("#previous").disabled = true;
+          renderProducts(data.hits.map(hit => ({...hit, sale_price: hit.sale_price ?? hit.price, tags: (hit.tags || []).map(name => typeof name === "string" ? {name} : name)})));
+          return;
+        }
+      }
+      if (search) query.set("search", search);
+      const target = url || `/api/products/${query.size ? `?${query}` : ""}`;
+      const response = await authorizedFetch(target);
+      const data = await response.json();
+      const products = data.results || data;
+      nextUrl = data.next;
+      previousUrl = data.previous;
+      document.querySelector("#next").disabled = !nextUrl;
+      document.querySelector("#previous").disabled = !previousUrl;
+      renderProducts(products);
+    }
+    function renderProducts(products) {
+      const selectedTag = document.querySelector("#tag-filter").value.toLowerCase();
+      const searchText = document.querySelector("#search").value.trim();
+      const visible = products.filter(product => !selectedTag || (product.tags || []).some(tag => String(tag.name || tag).toLowerCase() === selectedTag));
+      productsNode.innerHTML = visible.map(product => `<article class="product"><h2>${highlight(product.name, searchText)}</h2><p>${highlight(product.desc || "", searchText)}</p><span class="price">${escapeHtml(product.sale_price)}</span>${product.offer ? '<span class="sale">10% off</span>' : ''}<div class="tags">${(product.tags || []).map(tag => escapeHtml(tag.name || tag)).join(" · ")}</div></article>`).join("");
+      if (!visible.length) productsNode.innerHTML = "<p>No matching products found.</p>";
+    }
+    function escapeHtml(value) { return String(value).replace(/[&<>\"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[char])); }
+    function highlight(value, term) { const safe = escapeHtml(value); if (!term) return safe; const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return safe.replace(new RegExp(`(${escapedTerm})`, "ig"), "<mark>$1</mark>"); }
+    async function authorizedFetch(url) {
+      const send = () => fetch(url, {headers: accessToken ? {Authorization: `Bearer ${accessToken}`} : {}});
+      let response = await send();
+      const refreshToken = localStorage.getItem("product_refresh");
+      if (response.status === 401 && refreshToken) {
+        const refreshed = await fetch("/api/jwt/refresh/", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh:refreshToken})});
+        if (refreshed.ok) {
+          const data = await refreshed.json();
+          accessToken = data.access;
+          localStorage.setItem("product_access", accessToken);
+          response = await send();
+        } else {
+          localStorage.removeItem("product_access");
+          localStorage.removeItem("product_refresh");
+          accessToken = "";
+        }
+      }
+      return response;
+    }
+    loadProducts();
+  </script>
+</body>
+</html>

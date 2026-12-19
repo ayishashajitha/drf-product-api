@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Product Studio</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#f4f6fb,#e9e7ff);font-family:Segoe UI, sans-serif;color:#172033}.card{width:min(440px,calc(100% - 32px));background:white;padding:34px;border-radius:20px;box-shadow:0 20px 60px #27345820}.brand{font-weight:750;color:#5b43d6;letter-spacing:.3px}.card h1{margin:18px 0 8px;font-size:30px}.muted{color:#66708a;margin:0 0 25px}.field{display:block;margin:16px 0 6px;font-size:14px;font-weight:650}input{width:100%;padding:13px;border:1px solid #d7ddea;border-radius:9px;font-size:16px}button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:9px;background:#5b43d6;color:white;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#4730bd}#message{min-height:22px;color:#b42318;margin-top:14px;font-size:14px}.back{display:block;text-align:center;margin-top:18px;color:#5b43d6;text-decoration:none}
+  </style>
+</head>
+<body><main class="card"><div class="brand">PRODUCT STUDIO</div><h1>Welcome back</h1><p class="muted">Sign in to see products for your account.</p>
+  <form id="login-form"><label class="field" for="username">Username</label><input id="username" autocomplete="username" required><label class="field" for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
+  <div id="message" role="status"></div><a class="back" href="/api/demo/">Back to products</a></main>
+  <script>
+    const message=document.querySelector("#message");
+    document.querySelector("#login-form").addEventListener("submit",async event=>{event.preventDefault();message.textContent="Signing in…";const response=await fetch("/api/jwt/create/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.querySelector("#username").value,password:document.querySelector("#password").value})});const data=await response.json();if(!response.ok){message.textContent="Login failed. Check your username and password.";return;}localStorage.setItem("product_access",data.access);localStorage.setItem("product_refresh",data.refresh);window.location.href="/api/demo/";});
+  </script>
+</body></html>

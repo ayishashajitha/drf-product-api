@@ -1,0 +1,112 @@
+[
+  {
+    "objectID": "13",
+    "name": "Wireless Headphones",
+    "desc": "Comfortable headphones with clear sound",
+    "price": 2500,
+    "offer": true,
+    "sale_price": 2250.0,
+    "tags": [
+      "Audio"
+    ]
+  },
+  {
+    "objectID": "14",
+    "name": "Smart Watch",
+    "desc": "Fitness tracking and message alerts",
+    "price": 2700,
+    "offer": false,
+    "sale_price": 2700,
+    "tags": [
+      "Accessories"
+    ]
+  },
+  {
+    "objectID": "15",
+    "name": "Ceramic Coffee Mug",
+    "desc": "Reusable mug for home or office",
+    "price": 2000,
+    "offer": false,
+    "sale_price": 2000,
+    "tags": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "16",
+    "name": "Travel Backpack",
+    "desc": "Lightweight backpack with laptop storage",
+    "price": 3200,
+    "offer": true,
+    "sale_price": 2880.0,
+    "tags": [
+      "Accessories"
+    ]
+  },
+  {
+    "objectID": "17",
+    "name": "Portable Bluetooth Speaker",
+    "desc": "Compact speaker for music on the go",
+    "price": 2750,
+    "offer": true,
+    "sale_price": 2475.0,
+    "tags": [
+      "Audio"
+    ]
+  },
+  {
+    "objectID": "18",
+    "name": "Mechanical Keyboard",
+    "desc": "Compact keyboard with tactile keys",
+    "price": 3299,
+    "offer": true,
+    "sale_price": 2969.1,
+    "tags": [
+      "Accessories"
+    ]
+  },
+  {
+    "objectID": "19",
+    "name": "Desk Lamp",
+    "desc": "Adjustable LED lamp for a study desk",
+    "price": 1799,
+    "offer": false,
+    "sale_price": 1799,
+    "tags": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "20",
+    "name": "Reusable Water Bottle",
+    "desc": "Insulated stainless steel bottle",
+    "price": 899,
+    "offer": true,
+    "sale_price": 809.1,
+    "tags": [
+      "Home"
+    ]
+  },
+  {
+    "objectID": "21",
+    "name": "Laptop Stand",
+    "desc": "Foldable stand for comfortable screen height",
+    "price": 1200,
+    "offer": true,
+    "sale_price": 1080.0,
+    "tags": [
+      "Accessories"
+    ]
+  },
+  {
+    "objectID": "22",
+    "name": "USB-C Hub",
+    "desc": "Multiport adapter for laptops",
+    "price": 1899,
+    "offer": false,
+    "sale_price": 1899,
+    "tags": [
+      "Accessories"
+    ]
+  }
+]
